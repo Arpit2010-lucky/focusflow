@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FocusFlow" />
+  <link rel="manifest" href="manifest.json" />
+  <title>FocusFlow Tablet — Daily Study Planner</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131924;
+      --surface-2: #1b2333;
+      --surface-3: #232d42;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Tablet-first Container */
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 22px calc(96px + var(--safe-bottom));
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .btn-success {
+      background: var(--success);
+      border-color: transparent;
+      color: #052e16;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+    .icon-btn:hover {
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    /* Permission Banner */
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+      font-size: 0.86rem;
+    }
+    .banner.hidden { display: none; }
+    .banner-text strong { display: block; color: #c7d2fe; }
+    .banner-text span { color: var(--text-muted); font-size: 0.8rem; }
+
+    /* Tablet 2-Column Workspace */
+    .tablet-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .tablet-grid {
+        grid-template-columns: 1.38fr 1fr;
+      }
+      .right-pane {
+        position: sticky;
+        top: 18px;
+      }
+    }
+
+    /* Stats Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 11px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    /* Schedule List */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: 1.08rem;
+    }
+
+    .block-card {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.15s ease, opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .block-card.is-now {
+      border-color: rgba(99, 102, 241, 0.7);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.25);
+    }
+
+    .block-card.is-active-timer {
+      border-color: rgba(34, 197, 94, 0.65);
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.06), var(--surface));
+    }
+
+    .block-card.is-completed {
+      opacity: 0.6;
+    }
+
+    .block-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.99);
+    }
+
+    .block-color-bar {
+      width: 7px;
+      flex-shrink: 0;
+    }
+
+    .block-main {
+      flex: 1;
+      min-width: 0;
+      padding: 15px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .check-wrap { padding-top: 2px; }
+
+    .task-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-2);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .task-check:checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .task-check:checked::after {
+      content: "✓";
+      color: #052e16;
+      font-weight: 900;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .block-content {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .block-top-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      margin-bottom: 5px;
+    }
+
+    .subject-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .time-badge {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .now-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #a5b4fc;
+    }
+
+    .alarm-badge {
+      font-size: 0.74rem;
+      color: var(--warning);
+      background: var(--warning-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .block-topic {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .block-card.is-completed .block-topic {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .block-meta {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .block-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Docked Timer Card (Desktop/Landscape Tablet) + Modal (Portrait/Mobile) */
+    .timer-panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .timer-panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .timer-panel-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .timer-display {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .timer-ring {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--surface-2) 64%, transparent 65%),
+                  conic-gradient(var(--accent) var(--pct, 100%), var(--surface-3) 0%);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .timer-inner {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-clock {
+      font-size: 2.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .timer-mode-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .timer-presets {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .timer-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .minimize-mobile-only {
+      display: none;
+    }
+
+    /* Mini Active Timer Bar (only on < 860px) */
+    .mini-timer {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(34, 197, 94, 0.12));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: var(--radius);
+    }
+
+    .mini-timer-info { min-width: 0; }
+    .mini-timer-info strong {
+      display: block;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-timer-info span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .mini-timer-clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 859px) {
+      .mini-timer.visible { display: flex; }
+      .minimize-mobile-only { display: inline-flex; }
+
+      .timer-overlay-wrap {
+        display: none;
+      }
+      .timer-overlay-wrap.mobile-open {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(4, 7, 13, 0.8);
+        backdrop-filter: blur(6px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .timer-overlay-wrap.mobile-open .timer-panel-card {
+        width: 100%;
+        max-width: 460px;
+      }
+    }
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed;
+      right: 22px;
+      bottom: calc(20px + var(--safe-bottom));
+      z-index: 40;
+      padding: 15px 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.96rem;
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fab:hover { background: var(--accent-hover); }
+    .fab:active { transform: scale(0.96); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(4, 7, 13, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="time"],
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .subject-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease;
+    }
+    .color-swatch.selected {
+      border-color: #fff;
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Fullscreen Alarm Overlay */
+    .alarm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at top, #1e1b4b, #090d16 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      text-align: center;
+      animation: pulseBg 1.2s infinite alternate;
+    }
+    .alarm-overlay.hidden { display: none; }
+
+    @keyframes pulseBg {
+      from { box-shadow: inset 0 0 60px rgba(99, 102, 241, 0.2); }
+      to { box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.35); }
+    }
+
+    .alarm-bell {
+      font-size: 4.5rem;
+      margin-bottom: 12px;
+      animation: ring 0.55s infinite ease-in-out;
+    }
+
+    @keyframes ring {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(16deg); }
+      75% { transform: rotate(-16deg); }
+    }
+
+    .alarm-tag {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #fca5a5;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .alarm-subject { font-size: 2.2rem; font-weight: 800; margin: 0 0 8px; }
+    .alarm-topic { font-size: 1.2rem; color: var(--text-muted); margin: 0 0 10px; max-width: 480px; }
+    .alarm-time { font-size: 1rem; color: #a5b4fc; margin-bottom: 32px; }
+
+    .alarm-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .alarm-buttons .btn {
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 200;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+    }
+    .toast.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>📚 FocusFlow <span style="font-size:0.75rem;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:#a5b4fc;">Tablet</span></h1>
+        <p id="todayDateLabel">Daily Study Planner</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm hidden" id="installAppBtn" style="background:var(--success-soft);border-color:rgba(34,197,94,0.35);color:#86efac;">📲 Install on Tab</button>
+        <button class="btn btn-sm" id="testAlarmBtn">🔔 Test Alarm</button>
+        <button class="btn btn-sm" id="wakeLockBtn">☀️ Awake: Off</button>
+        <button class="btn btn-sm" id="backupBtn">💾 Backup</button>
+      </div>
+    </header>
+
+    <!-- Permission Banner -->
+    <div class="banner" id="permissionBanner">
+      <div class="banner-text">
+        <strong>Enable Alarm Audio & Tablet Alerts</strong>
+        <span>Tap once to unlock loud Web Audio alarms and notifications.</span>
+      </div>
+      <button class="btn btn-primary btn-sm" id="enableAlertsBtn">Enable</button>
+    </div>
+
+    <!-- 2-Column Tablet Grid -->
+    <div class="tablet-grid">
+      <!-- Left Pane: Schedule & Controls -->
+      <div class="left-pane">
+        <!-- Mini Timer (Portrait/Small screens) -->
+        <div class="mini-timer" id="miniTimerBar">
+          <div class="mini-timer-info">
+            <strong id="miniTimerTitle">Focusing...</strong>
+            <span id="miniTimerStatus">Paused</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="mini-timer-clock" id="miniTimerClock">25:00</span>
+            <button class="btn btn-sm btn-primary" id="openMiniTimerBtn">Open</button>
+          </div>
+        </div>
+
+        <!-- Quick Reschedule & Tools -->
+        <section class="toolbar">
+          <div class="toolbar-group">
+            <span class="toolbar-label">⏩ Shift Uncompleted:</span>
+            <button class="btn btn-sm" data-shift="15">+15m</button>
+            <button class="btn btn-sm" data-shift="30">+30m</button>
+            <button class="btn btn-sm" data-shift="60">+1 hr</button>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-sm" id="sortByTimeBtn">⇅ Sort Time</button>
+            <button class="btn btn-sm" id="resetTodayBtn">↺ Reset Checks</button>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <h2>Today's Study Schedule</h2>
+          <span style="font-size:0.8rem;color:var(--text-dim);">Tap any block to load into timer</span>
+        </div>
+
+        <div class="schedule-list" id="scheduleList"></div>
+      </div>
+
+      <!-- Right Pane: Stats, Progress & Docked Study Timer -->
+      <aside class="right-pane">
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">⏱️ Studied</div>
+            <div class="stat-value" id="hoursStudiedVal">0h 0m</div>
+            <div class="stat-sub" id="plannedHoursVal">0h 0m planned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">✅ Done</div>
+            <div class="stat-value" id="completedRatioVal">0 / 0</div>
+            <div class="stat-sub" id="completionPctSub">0% done</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">🔥 Streak</div>
+            <div class="stat-value" id="streakVal">0 days</div>
+            <div class="stat-sub" id="streakSub">1 task today</div>
+          </div>
+        </section>
+
+        <section class="progress-card">
+          <div class="progress-header">
+            <strong>Daily Completion</strong>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </section>
+
+        <!-- Docked Timer (Tablet Landscape) / Popup (Portrait) -->
+        <div class="timer-overlay-wrap" id="timerOverlayWrap">
+          <div class="timer-panel-card" role="dialog" aria-label="Study Timer">
+            <div class="timer-panel-header">
+              <div>
+                <h3 id="timerSubjectTitle">Study Timer</h3>
+                <div id="timerTopicSubtitle" style="font-size:0.84rem;color:var(--text-muted);">
+                  Tap a study block or start a 25m focus session
+                </div>
+              </div>
+              <button class="icon-btn minimize-mobile-only" id="minimizeTimerBtn" title="Minimize">－</button>
+            </div>
+
+            <div class="timer-display">
+              <div class="timer-ring" id="timerRing" style="--pct:100%;">
+                <div class="timer-inner">
+                  <div class="timer-clock" id="timerClock">25:00</div>
+                  <div class="timer-mode-label" id="timerModeLabel">Pomodoro 25m</div>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button class="btn btn-primary" id="timerPlayPauseBtn">▶ Start</button>
+                <button class="btn" id="timerResetBtn">↺ Reset</button>
+                <button class="btn" id="timerPlus5Btn">+5 min</button>
+              </div>
+
+              <div class="timer-presets">
+                <button class="btn btn-sm" id="presetBlockBtn">Block Duration</button>
+                <button class="btn btn-sm" data-preset="25">Pomodoro 25m</button>
+                <button class="btn btn-sm" data-preset="50">Deep Work 50m</button>
+                <button class="btn btn-sm" data-preset="5">Break 5m</button>
+              </div>
+            </div>
+
+            <div class="timer-footer">
+              <button class="btn btn-danger btn-sm" id="stopDiscardTimerBtn">Reset / Clear</button>
+              <button class="btn btn-success btn-sm" id="completeFromTimerBtn">✓ Mark Block Done</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Floating Add Button -->
+  <button class="fab" id="addBlockFab">＋ Add Study Block</button>
+
+  <!-- Add / Edit Block Modal -->
+  <div class="modal-backdrop hidden" id="blockModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="blockModalTitle">
+      <div class="modal-header">
+        <h3 id="blockModalTitle">Add Study Block</h3>
+        <button class="icon-btn" id="closeBlockModalBtn">✕</button>
+      </div>
+      <form id="blockForm">
+        <input type="hidden" id="blockIdInput" />
+
+        <div class="form-group">
+          <label for="subjectInput">Subject</label>
+          <input type="text" id="subjectInput" placeholder="e.g., Physics, Maths, Chemistry" required maxlength="40" />
+          <div class="subject-chips" id="subjectChips">
+            <button type="button" class="chip" data-subj="Physics">Physics</button>
+            <button type="button" class="chip" data-subj="Maths">Maths</button>
+            <button type="button" class="chip" data-subj="Chemistry">Chemistry</button>
+            <button type="button" class="chip" data-subj="Biology">Biology</button>
+            <button type="button" class="chip" data-subj="CS / Coding">CS / Coding</button>
+            <button type="button" class="chip" data-subj="English">English</button>
+            <button type="button" class="chip" data-subj="Revision">Revision</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="topicInput">Topic / Task Details</label>
+          <input type="text" id="topicInput" placeholder="e.g., Electrostatics Numericals + PYQs" required maxlength="120" />
+        </div>
+
+        <div class="form-row form-group">
+          <div>
+            <label for="startTimeInput">Start Time</label>
+            <input type="time" id="startTimeInput" required />
+          </div>
+          <div>
+            <label for="endTimeInput">End Time</label>
+            <input type="time" id="endTimeInput" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Color Tag</label>
+          <div class="color-palette" id="colorPalette"></div>
+        </div>
+
+        <div class="form-group">
+          <div class="toggle-row">
+            <div>
+              <strong style="font-size:0.9rem;">Alarm at Set Time</strong>
+              <div style="font-size:0.76rem;color:var(--text-muted);">Loud chime, vibration & full-screen alert</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="alarmEnabledInput" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" id="reminderOffsetGroup">
+          <label for="reminderOffsetInput">Alarm Timing</label>
+          <select id="reminderOffsetInput">
+            <option value="0">At scheduled start time</option>
+            <option value="5">5 minutes before start</option>
+            <option value="10">10 minutes before start</option>
+            <option value="15">15 minutes before start</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelBlockBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backup Export / Import Modal -->
+  <div class="modal-backdrop hidden" id="backupModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Offline Backup & Routine</h3>
+        <button class="icon-btn" id="closeBackupModalBtn">✕</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;">
+        All schedules, subjects, alarms, and streaks save automatically to your tablet's local storage. Export a JSON file anytime to back up or transfer between devices.
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin:16px 0;">
+        <button class="btn btn-primary" id="exportJsonBtn">⬇ Export Backup (.json)</button>
+        <label class="btn" style="text-align:center;cursor:pointer;">
+          ⬆ Import Backup (.json)
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+        </label>
+        <button class="btn" id="loadSampleBtn">✨ Load Sample Routine</button>
+        <button class="btn btn-danger" id="clearAllDataBtn">🗑 Clear All Study Blocks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Alarm Overlay -->
+  <div class="alarm-overlay hidden" id="alarmOverlay" role="alertdialog" aria-modal="true">
+    <div class="alarm-bell">⏰</div>
+    <div class="alarm-tag" id="alarmTagLabel">STUDY ALARM</div>
+    <h2 class="alarm-subject" id="alarmSubjectText">Physics</h2>
+    <p class="alarm-topic" id="alarmTopicText">Electrostatics Numericals</p>
+    <div class="alarm-time" id="alarmTimeText">16:00 – 17:30</div>
+
+    <div class="alarm-buttons">
+      <button class="btn btn-success" id="alarmStartBtn">▶ Start Studying</button>
+      <button class="btn" id="alarmSnoozeBtn">💤 Snooze (5 min)</button>
+      <button class="btn btn-danger" id="alarmDismissBtn">✕ Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast">
+    <span id="toastMessage"></span>
+    <button class="btn btn-sm btn-primary hidden" id="toastActionBtn"></button>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "focusflow_study_planner_v1";
+      const COLORS = [
+        "#6366f1", "#3b82f6", "#06b6d4", "#10b981", "#84cc16",
+        "#f59e0b", "#f97316", "#ef4444", "#ec4899", "#a855f7"
+      ];
+
+      const $ = (id) => document.getElementById(id);
+
+      // Register Service Worker for offline PWA install (when served via http/https)
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      // Capture PWA install prompt on Android tablets
+      let deferredInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        $("installAppBtn").classList.remove("hidden");
+      });
+
+      $("installAppBtn").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          $("installAppBtn").classList.add("hidden");
+          showToast("Installing FocusFlow on your tablet!");
+        }
+        deferredInstallPrompt = null;
+      });
+
+      // ---------- Utilities ----------
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function getLocalDateStr(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function daysBetween(dateStrA, dateStrB) {
+        if (!dateStrA || !dateStrB) return 999;
+        const a = new Date(dateStrA + "T00:00:00");
+        const b = new Date(dateStrB + "T00:00:00");
+        return Math.round((b - a) / 86400000);
+      }
+
+      function timeToMinutes(hhmm) {
+        const [h, m] = (hhmm || "00:00").split(":").map(Number);
+        return (h * 60 + m) % 1440;
+      }
+
+      function minutesToTime(mins) {
+        const normalized = ((mins % 1440) + 1440) % 1440;
+        const h = String(Math.floor(normalized / 60)).padStart(2, "0");
+        const m = String(normalized % 60).padStart(2, "0");
+        return `${h}:${m}`;
+      }
+
+      function getDurationMinutes(startHHMM, endHHMM) {
+        const s = timeToMinutes(startHHMM);
+        const e = timeToMinutes(endHHMM);
+        const diff = e >= s ? e - s : (1440 - s) + e;
+        return diff === 0 ? 30 : diff;
+      }
+
+      function formatDuration(totalMinutes) {
+        const mins = Math.max(0, Math.round(totalMinutes));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return `${m}m`;
+        if (m === 0) return `${h}h 0m`;
+        return `${h}h ${m}m`;
+      }
+
+      function formatTime12h(hhmm) {
+        const [h24, m] = hhmm.split(":").map(Number);
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 % 12 || 12;
+        return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+      }
+
+      function formatClock(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // ---------- Sound Engine ----------
+      const SoundEngine = {
+        ctx: null,
+        alarmInterval: null,
+        vibeInterval: null,
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            return this.ctx.resume().catch(() => {});
+          }
+          return Promise.resolve();
+        },
+
+        playAlarmBurst() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const freqs = [880, 1174.66, 880, 1174.66];
+          freqs.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.13);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.135);
+          });
+        },
+
+        startLoopingAlarm() {
+          this.stopLoopingAlarm();
+          this.ensureContext().then(() => {
+            this.playAlarmBurst();
+            this.alarmInterval = setInterval(() => this.playAlarmBurst(), 950);
+          });
+          if ("vibrate" in navigator) {
+            navigator.vibrate([450, 200, 450, 300]);
+            this.vibeInterval = setInterval(() => {
+              navigator.vibrate([450, 200, 450, 300]);
+            }, 1500);
+          }
+        },
+
+        stopLoopingAlarm() {
+          if (this.alarmInterval) {
+            clearInterval(this.alarmInterval);
+            this.alarmInterval = null;
+          }
+          if (this.vibeInterval) {
+            clearInterval(this.vibeInterval);
+            this.vibeInterval = null;
+          }
+          if ("vibrate" in navigator) navigator.vibrate(0);
+        },
+
+        playEndChime() {
+          this.ensureContext().then(() => {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, now + i * 0.16);
+              gain.gain.setValueAtTime(0.001, now + i * 0.16);
+              gain.gain.exponentialRampToValueAtTime(0.25, now + i * 0.16 + 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.55);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + i * 0.16);
+              osc.stop(now + i * 0.16 + 0.58);
+            });
+          });
+          if ("vibrate" in navigator) navigator.vibrate([250, 120, 250]);
+        }
+      };
+
+      // ---------- State ----------
+      function getDefaultBlocks() {
+        return [
+          {
+            id: uid(),
+            subject: "Maths",
+            topic: "Calculus & Integration Practice",
+            startTime: "07:00",
+            endTime: "08:30",
+            color: "#6366f1",
+            alarmEnabled: true,
+            reminderOffset: 5,
+            completed: false
+          },
+          {
+            id: uid(),
+            subject: "Physics",
+            topic: "Rotational Mechanics Concepts + PYQs",
+            startTime: "10:00",
+            endTime: "11:30",
+            color: "#06b6d4",
+            alarmEnabled: true,
+            reminderOffset: 0,
+            completed: false
+          },
+          {
+            id: uid(),
+            subject: "Chemistry",
+            topic: "Organic Reaction Mechanisms Revision",
+            startTime: "15:00",
+            endTime: "16:15",
+            color: "#10b981",
+            alarmEnabled: true,
+            reminderOffset: 5,
+            completed: false
+          },
+          {
+            id: uid(),
+            subject: "Revision",
+            topic: "Flashcards & Mistake Notebook Review",
+            startTime: "20:00",
+            endTime: "21:00",
+            color: "#f59e0b",
+            alarmEnabled: false,
+            reminderOffset: 0,
+            completed: false
+          }
+        ];
+      }
+
+      function createFreshState() {
+        const today = getLocalDateStr();
+        return {
+          blocks: getDefaultBlocks(),
+          lastActiveDate: today,
+          streak: 0,
+          prevStreakBeforeToday: 0,
+          lastCompletedDate: null,
+          prevLastCompletedDate: null,
+          triggeredAlarmKeys: {},
+          alertsUnlocked: false
+        };
+      }
+
+      let state = loadState();
+      let selectedColor = COLORS[0];
+      let toastTimeout = null;
+      let wakeLockSentinel = null;
+      let activeSnoozes = [];
+      let activeAlarmBlock = null;
+
+      const timer = {
+        blockId: null,
+        totalSeconds: 25 * 60,
+        remainingSeconds: 25 * 60,
+        running: false,
+        intervalId: null,
+        modeLabel: "Pomodoro 25m"
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createFreshState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.blocks)) return createFreshState();
+          return { ...createFreshState(), ...parsed };
+        } catch {
+          return createFreshState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function checkDailyRollover() {
+        const today = getLocalDateStr();
+        if (state.lastActiveDate !== today) {
+          state.blocks.forEach((b) => { b.completed = false; });
+          if (state.lastCompletedDate && daysBetween(state.lastCompletedDate, today) > 1) {
+            state.streak = 0;
+          }
+          state.prevStreakBeforeToday = state.streak;
+          state.prevLastCompletedDate = state.lastCompletedDate;
+          state.lastActiveDate = today;
+          state.triggeredAlarmKeys = { [today]: [] };
+          saveState();
+        }
+      }
+
+      function showToast(msg, actionLabel = null, actionFn = null) {
+        const toast = $("toast");
+        $("toastMessage").textContent = msg;
+        const btnEl = $("toastActionBtn");
+        if (actionLabel && actionFn) {
+          btnEl.textContent = actionLabel;
+          btnEl.classList.remove("hidden");
+          btnEl.onclick = () => {
+            actionFn();
+            toast.classList.add("hidden");
+          };
+        } else {
+          btnEl.classList.add("hidden");
+          btnEl.onclick = null;
+        }
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.add("hidden"), 4500);
+      }
+
+      async function unlockAudioAndNotifications(showFeedback = true) {
+        await SoundEngine.ensureContext();
+        let notifStatus = "unsupported";
+        if ("Notification" in window) {
+          if (Notification.permission === "default") {
+            try { notifStatus = await Notification.requestPermission(); }
+            catch { notifStatus = Notification.permission; }
+          } else {
+            notifStatus = Notification.permission;
+          }
+        }
+        state.alertsUnlocked = true;
+        saveState();
+        $("permissionBanner").classList.add("hidden");
+        if (showFeedback) {
+          showToast(
+            notifStatus === "granted"
+              ? "Audio alarms & tablet notifications enabled!"
+              : "Audio alarms unlocked! Keep tab open or Awake: On for scheduled alarms."
+          );
+        }
+      }
+
+      async function toggleWakeLock() {
+        if (!("wakeLock" in navigator)) {
+          showToast("Wake Lock isn't supported on this browser.");
+          return;
+        }
+        try {
+          if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+            $("wakeLockBtn").textContent = "☀️ Awake: Off";
+            showToast("Screen sleep allowed again.");
+          } else {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            $("wakeLockBtn").textContent = "☀️ Awake: On";
+            wakeLockSentinel.addEventListener("release", () => {
+              wakeLockSentinel = null;
+              $("wakeLockBtn").textContent = "☀️ Awake: Off";
+            });
+            showToast("Tablet screen will stay awake.");
+          }
+        } catch {
+          showToast("Could not acquire screen wake lock.");
+        }
+      }
+
+      // ---------- Rendering ----------
+      function renderAll() {
+        checkDailyRollover();
+        $("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "short",
+          day: "numeric"
+        });
+        renderStats();
+        renderSchedule();
+        updateTimerUI();
+        updateBannerVisibility();
+      }
+
+      function updateBannerVisibility() {
+        const notifOk = !("Notification" in window) || Notification.permission === "granted";
+        if (state.alertsUnlocked && notifOk) $("permissionBanner").classList.add("hidden");
+        else $("permissionBanner").classList.remove("hidden");
+      }
+
+      function renderStats() {
+        const totalBlocks = state.blocks.length;
+        const completedBlocks = state.blocks.filter((b) => b.completed);
+        let studiedMins = 0;
+        let plannedMins = 0;
+
+        state.blocks.forEach((b) => {
+          const dur = getDurationMinutes(b.startTime, b.endTime);
+          plannedMins += dur;
+          if (b.completed) studiedMins += dur;
+        });
+
+        const pct = totalBlocks === 0 ? 0 : Math.round((completedBlocks.length / totalBlocks) * 100);
+        $("hoursStudiedVal").textContent = formatDuration(studiedMins);
+        $("plannedHoursVal").textContent = `${formatDuration(plannedMins)} planned`;
+        $("completedRatioVal").textContent = `${completedBlocks.length} / ${totalBlocks}`;
+        $("completionPctSub").textContent = `${pct}% done`;
+        $("progressText").textContent = `${pct}%`;
+        $("progressFill").style.width = `${pct}%`;
+
+        $("streakVal").textContent = `${state.streak} ${state.streak === 1 ? "day" : "days"}`;
+        $("streakSub").textContent = state.lastCompletedDate === getLocalDateStr()
+          ? "Goal active ✓"
+          : "1 task today";
+      }
+
+      function isBlockNow(block) {
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const startMin = timeToMinutes(block.startTime);
+        const endMin = timeToMinutes(block.endTime);
+        return endMin >= startMin
+          ? (nowMin >= startMin && nowMin < endMin)
+          : (nowMin >= startMin || nowMin < endMin);
+      }
+
+      function renderSchedule() {
+        const list = $("scheduleList");
+        list.innerHTML = "";
+
+        if (state.blocks.length === 0) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <h3>No study blocks yet</h3>
+              <p>Tap <strong>＋ Add Study Block</strong> to customize your daily study routine.</p>
+            </div>
+          `;
+          return;
+        }
+
+        state.blocks.forEach((block, index) => {
+          const card = document.createElement("div");
+          const dur = getDurationMinutes(block.startTime, block.endTime);
+          const nowActive = !block.completed && isBlockNow(block);
+          const isTimerLoaded = timer.blockId === block.id;
+
+          card.className = "block-card" +
+            (block.completed ? " is-completed" : "") +
+            (nowActive ? " is-now" : "") +
+            (isTimerLoaded ? " is-active-timer" : "");
+          card.draggable = true;
+
+          const alarmText = block.alarmEnabled
+            ? (Number(block.reminderOffset) > 0
+                ? `🔔 ${block.reminderOffset}m before`
+                : `🔔 ${formatTime12h(block.startTime)}`)
+            : "";
+
+          card.innerHTML = `
+            <div class="block-color-bar" style="background:${escapeHtml(block.color)};"></div>
+            <div class="block-main">
+              <div class="check-wrap">
+                <input type="checkbox" class="task-check" ${block.completed ? "checked" : ""} aria-label="Complete ${escapeHtml(block.topic)}" />
+              </div>
+
+              <div class="block-content">
+                <div class="block-top-row">
+                  <span class="subject-pill" style="background:${escapeHtml(block.color)}26;color:${escapeHtml(block.color)};">
+                    ${escapeHtml(block.subject)}
+                  </span>
+                  <span class="time-badge">${formatTime12h(block.startTime)} – ${formatTime12h(block.endTime)}</span>
+                  ${nowActive ? `<span class="now-badge">Now</span>` : ""}
+                  ${alarmText ? `<span class="alarm-badge">${alarmText}</span>` : ""}
+                </div>
+                <div class="block-topic">${escapeHtml(block.topic)}</div>
+                <div class="block-meta">
+                  <span>⏳ ${formatDuration(dur)}</span>
+                  <span>${isTimerLoaded ? "● Loaded in Timer" : "▶ Tap to focus"}</span>
+                </div>
+              </div>
+
+              <div class="block-actions">
+                <div class="action-row">
+                  <button class="icon-btn" data-action="up" title="Move Up" ${index === 0 ? "disabled style='opacity:0.35'" : ""}>↑</button>
+                  <button class="icon-btn" data-action="down" title="Move Down" ${index === state.blocks.length - 1 ? "disabled style='opacity:0.35'" : ""}>↓</button>
+                </div>
+                <div class="action-row">
+                  <button class="icon-btn" data-action="edit" title="Edit">✎</button>
+                  <button class="icon-btn" data-action="delete" title="Delete" style="color:#fca5a5;">🗑</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          card.querySelector(".task-check").addEventListener("change", (e) => {
+            toggleBlockCompletion(block.id, e.target.checked);
+          });
+
+          card.querySelector(".block-content").addEventListener("click", () => {
+            openTimerForBlock(block.id, true);
+          });
+
+          card.querySelectorAll("[data-action]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const action = btn.dataset.action;
+              if (action === "up") moveBlock(index, -1);
+              else if (action === "down") moveBlock(index, 1);
+              else if (action === "edit") openBlockModal(block.id);
+              else if (action === "delete") deleteBlock(block.id);
+            });
+          });
+
+          card.addEventListener("dragstart", (e) => {
+            card.classList.add("dragging");
+            e.dataTransfer.setData("text/plain", String(index));
+          });
+          card.addEventListener("dragend", () => card.classList.remove("dragging"));
+          card.addEventListener("dragover", (e) => e.preventDefault());
+          card.addEventListener("drop", (e) => {
+            e.preventDefault();
+            const fromIdx = Number(e.dataTransfer.getData("text/plain"));
+            if (!Number.isNaN(fromIdx) && fromIdx !== index) {
+              const [moved] = state.blocks.splice(fromIdx, 1);
+              state.blocks.splice(index, 0, moved);
+              saveState();
+              renderSchedule();
+            }
+          });
+
+          list.appendChild(card);
+        });
+      }
+
+      // ---------- Block CRUD & Streak ----------
+      function toggleBlockCompletion(blockId, isCompleted) {
+        const block = state.blocks.find((b) => b.id === blockId);
+        if (!block) return;
+        block.completed = isCompleted;
+
+        const today = getLocalDateStr();
+        const anyCompletedToday = state.blocks.some((b) => b.completed);
+
+        if (isCompleted && state.lastCompletedDate !== today) {
+          state.prevStreakBeforeToday = state.streak;
+          state.prevLastCompletedDate = state.lastCompletedDate;
+          state.streak = (state.lastCompletedDate && daysBetween(state.lastCompletedDate, today) === 1)
+            ? state.streak + 1
+            : 1;
+          state.lastCompletedDate = today;
+        } else if (!anyCompletedToday && state.lastCompletedDate === today) {
+          state.streak = state.prevStreakBeforeToday || 0;
+          state.lastCompletedDate = state.prevLastCompletedDate || null;
+        }
+
+        saveState();
+        renderStats();
+        renderSchedule();
+      }
+
+      function moveBlock(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= state.blocks.length) return;
+        [state.blocks[index], state.blocks[target]] = [state.blocks[target], state.blocks[index]];
+        saveState();
+        renderSchedule();
+      }
+
+      function deleteBlock(blockId) {
+        const idx = state.blocks.findIndex((b) => b.id === blockId);
+        if (idx === -1) return;
+        const removed = state.blocks[idx];
+        state.blocks.splice(idx, 1);
+        if (timer.blockId === blockId) timer.blockId = null;
+        saveState();
+        renderAll();
+        showToast(`Deleted "${removed.subject}"`, "Undo", () => {
+          state.blocks.splice(idx, 0, removed);
+          saveState();
+          renderAll();
+        });
+      }
+
+      function shiftUncompleted(shiftMinutes) {
+        const uncompleted = state.blocks.filter((b) => !b.completed);
+        if (uncompleted.length === 0) {
+          showToast("No uncompleted tasks to shift!");
+          return;
+        }
+        const snapshot = state.blocks.map((b) => ({ ...b }));
+        const today = getLocalDateStr();
+
+        state.blocks.forEach((b) => {
+          if (!b.completed) {
+            b.startTime = minutesToTime(timeToMinutes(b.startTime) + shiftMinutes);
+            b.endTime = minutesToTime(timeToMinutes(b.endTime) + shiftMinutes);
+            clearTriggeredKeyForBlock(b.id, today);
+          }
+        });
+
+        saveState();
+        renderAll();
+        showToast(`Shifted ${uncompleted.length} uncompleted task(s) by +${shiftMinutes} min`, "Undo", () => {
+          state.blocks = snapshot;
+          saveState();
+          renderAll();
+        });
+      }
+
+      // ---------- Add / Edit Modal ----------
+      function buildColorPalette() {
+        const container = $("colorPalette");
+        container.innerHTML = "";
+        COLORS.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "color-swatch" + (c === selectedColor ? " selected" : "");
+          btn.style.background = c;
+          btn.addEventListener("click", () => {
+            selectedColor = c;
+            buildColorPalette();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function openBlockModal(editId = null) {
+        const isEdit = Boolean(editId);
+        $("blockModalTitle").textContent = isEdit ? "Edit Study Block" : "Add Study Block";
+
+        if (isEdit) {
+          const b = state.blocks.find((item) => item.id === editId);
+          if (!b) return;
+          $("blockIdInput").value = b.id;
+          $("subjectInput").value = b.subject;
+          $("topicInput").value = b.topic;
+          $("startTimeInput").value = b.startTime;
+          $("endTimeInput").value = b.endTime;
+          selectedColor = b.color || COLORS[0];
+          $("alarmEnabledInput").checked = Boolean(b.alarmEnabled);
+          $("reminderOffsetInput").value = String(b.reminderOffset || 0);
+        } else {
+          $("blockIdInput").value = "";
+          $("subjectInput").value = "";
+          $("topicInput").value = "";
+          const now = new Date();
+          const nextHour = (now.getHours() + 1) % 24;
+          const endHour = (nextHour + 1) % 24;
+          $("startTimeInput").value = `${String(nextHour).padStart(2, "0")}:00`;
+          $("endTimeInput").value = `${String(endHour).padStart(2, "0")}:00`;
+          selectedColor = COLORS[state.blocks.length % COLORS.length];
+          $("alarmEnabledInput").checked = true;
+          $("reminderOffsetInput").value = "0";
+        }
+
+        $("reminderOffsetGroup").style.display = $("alarmEnabledInput").checked ? "block" : "none";
+        buildColorPalette();
+        $("blockModalBackdrop").classList.remove("hidden");
+        setTimeout(() => $("subjectInput").focus(), 50);
+      }
+
+      function closeBlockModal() {
+        $("blockModalBackdrop").classList.add("hidden");
+      }
+
+      // ---------- Alarm System ----------
+      function getBlockTriggerTimeHHMM(block) {
+        return minutesToTime(timeToMinutes(block.startTime) - (Number(block.reminderOffset) || 0));
+      }
+
+      function clearTriggeredKeyForBlock(blockId, dateStr = getLocalDateStr()) {
+        const arr = state.triggeredAlarmKeys[dateStr] || [];
+        state.triggeredAlarmKeys[dateStr] = arr.filter((k) => !k.startsWith(blockId + "|"));
+      }
+
+      function hasAlarmTriggered(block, triggerHHMM, dateStr) {
+        return (state.triggeredAlarmKeys[dateStr] || []).includes(`${block.id}|${triggerHHMM}`);
+      }
+
+      function markAlarmTriggered(block, triggerHHMM, dateStr) {
+        if (!state.triggeredAlarmKeys[dateStr]) state.triggeredAlarmKeys[dateStr] = [];
+        const key = `${block.id}|${triggerHHMM}`;
+        if (!state.triggeredAlarmKeys[dateStr].includes(key)) {
+          state.triggeredAlarmKeys[dateStr].push(key);
+          saveState();
+        }
+      }
+
+      function triggerAlarm(block, isTest = false, isSnooze = false) {
+        activeAlarmBlock = { ...block, isTest };
+        $("alarmTagLabel").textContent = isTest ? "TEST ALARM" : isSnooze ? "SNOOZED STUDY ALARM" : "TIME TO STUDY";
+        $("alarmSubjectText").textContent = block.subject;
+        $("alarmTopicText").textContent = block.topic;
+        $("alarmTimeText").textContent = `${formatTime12h(block.startTime)} – ${formatTime12h(block.endTime)}`;
+        $("alarmOverlay").classList.remove("hidden");
+        SoundEngine.startLoopingAlarm();
+
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification(`📚 ${block.subject} — Study Alarm`, {
+              body: `${block.topic} (${formatTime12h(block.startTime)})`,
+              tag: `study-alarm-${block.id}`,
+              requireInteraction: true
+            });
+          } catch {}
+        }
+      }
+
+      function stopAlarmOverlay() {
+        SoundEngine.stopLoopingAlarm();
+        $("alarmOverlay").classList.add("hidden");
+      }
+
+      function checkAlarmsTick() {
+        const now = new Date();
+        const nowMs = now.getTime();
+        const today = getLocalDateStr(now);
+        const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+        if (state.lastActiveDate !== today) renderAll();
+
+        if ($("alarmOverlay").classList.contains("hidden")) {
+          const dueIdx = activeSnoozes.findIndex((s) => s.triggerAtMs <= nowMs);
+          if (dueIdx !== -1) {
+            const snooze = activeSnoozes.splice(dueIdx, 1)[0];
+            const blk = snooze.isTest ? snooze.testBlock : state.blocks.find((b) => b.id === snooze.blockId);
+            if (blk) {
+              triggerAlarm(blk, snooze.isTest, true);
+              return;
+            }
+          }
+        }
+
+        if (!$("alarmOverlay").classList.contains("hidden")) return;
+
+        for (const block of state.blocks) {
+          if (!block.alarmEnabled || block.completed) continue;
+          const triggerHHMM = getBlockTriggerTimeHHMM(block);
+          if (triggerHHMM === nowHHMM && !hasAlarmTriggered(block, triggerHHMM, today)) {
+            markAlarmTriggered(block, triggerHHMM, today);
+            triggerAlarm(block, false, false);
+            break;
+          }
+        }
+      }
+
+      // ---------- Built-in Study Timer ----------
+      function openTimerForBlock(blockId, openMobileOverlay = true) {
+        const block = state.blocks.find((b) => b.id === blockId);
+        if (!block) return;
+
+        if (timer.blockId !== blockId) {
+          stopTimerInterval();
+          timer.running = false;
+          timer.blockId = blockId;
+          const durSec = getDurationMinutes(block.startTime, block.endTime) * 60;
+          timer.totalSeconds = durSec;
+          timer.remainingSeconds = durSec;
+          timer.modeLabel = "Scheduled Block";
+        }
+
+        renderSchedule();
+        updateTimerUI();
+
+        if (openMobileOverlay && window.innerWidth < 860) {
+          $("timerOverlayWrap").classList.add("mobile-open");
+          $("miniTimerBar").classList.remove("visible");
+        }
+      }
+
+      function setTimerDuration(minutes, label) {
+        stopTimerInterval();
+        timer.running = false;
+        timer.totalSeconds = minutes * 60;
+        timer.remainingSeconds = minutes * 60;
+        timer.modeLabel = label;
+        updateTimerUI();
+      }
+
+      function startTimer() {
+        SoundEngine.ensureContext();
+        if (timer.remainingSeconds <= 0) timer.remainingSeconds = timer.totalSeconds;
+        if (timer.running) return;
+        timer.running = true;
+        timer.intervalId = setInterval(() => {
+          timer.remainingSeconds -= 1;
+          if (timer.remainingSeconds <= 0) {
+            timer.remainingSeconds = 0;
+            stopTimerInterval();
+            timer.running = false;
+            updateTimerUI();
+            SoundEngine.playEndChime();
+            showToast("🎉 Focus session complete!");
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+        updateTimerUI();
+      }
+
+      function pauseTimer() {
+        stopTimerInterval();
+        timer.running = false;
+        updateTimerUI();
+      }
+
+      function stopTimerInterval() {
+        if (timer.intervalId) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+        }
+      }
+
+      function updateTimerUI() {
+        const block = state.blocks.find((b) => b.id === timer.blockId);
+        $("timerSubjectTitle").textContent = block ? `${block.subject} Timer` : "Study Timer";
+        $("timerTopicSubtitle").textContent = block
+          ? block.topic
+          : "Tap any study block on the left, or start a 25m Pomodoro";
+
+        const clockStr = formatClock(timer.remainingSeconds);
+        $("timerClock").textContent = clockStr;
+        $("timerModeLabel").textContent = timer.modeLabel;
+        $("timerPlayPauseBtn").textContent = timer.running ? "⏸ Pause" : "▶ Start";
+
+        const pct = timer.totalSeconds > 0
+          ? Math.max(0, Math.min(100, (timer.remainingSeconds / timer.totalSeconds) * 100))
+          : 0;
+        $("timerRing").style.setProperty("--pct", `${pct}%`);
+
+        $("miniTimerTitle").textContent = block ? `${block.subject}: ${block.topic}` : "Study Timer";
+        $("miniTimerStatus").textContent = timer.running ? "Focusing..." : "Paused";
+        $("miniTimerClock").textContent = clockStr;
+      }
+
+      // ---------- Backup ----------
+      function exportBackup() {
+        const payload = {
+          app: "FocusFlowStudyPlanner",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `study-planner-backup-${getLocalDateStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON exported!");
+      }
+
+      function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const data = parsed.data || parsed;
+            if (!data || !Array.isArray(data.blocks)) throw new Error();
+            state = { ...createFreshState(), ...data };
+            saveState();
+            renderAll();
+            $("backupModalBackdrop").classList.add("hidden");
+            showToast(`Imported ${state.blocks.length} study blocks!`);
+          } catch {
+            showToast("Invalid JSON backup file.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ---------- Events ----------
+      function bindEvents() {
+        $("enableAlertsBtn").addEventListener("click", () => unlockAudioAndNotifications(true));
+        document.body.addEventListener("pointerdown", () => SoundEngine.ensureContext(), { once: true });
+
+        $("testAlarmBtn").addEventListener("click", async () => {
+          await unlockAudioAndNotifications(false);
+          triggerAlarm({
+            id: "test-alarm",
+            subject: "Test Study Alarm",
+            topic: "Sound, vibration, and full-screen alert are working!",
+            startTime: "09:00",
+            endTime: "10:00"
+          }, true, false);
+        });
+
+        $("wakeLockBtn").addEventListener("click", toggleWakeLock);
+
+        $("addBlockFab").addEventListener("click", () => openBlockModal(null));
+        $("closeBlockModalBtn").addEventListener("click", closeBlockModal);
+        $("cancelBlockBtn").addEventListener("click", closeBlockModal);
+
+        $("subjectChips").addEventListener("click", (e) => {
+          if (e.target.dataset.subj) $("subjectInput").value = e.target.dataset.subj;
+        });
+
+        $("alarmEnabledInput").addEventListener("change", (e) => {
+          $("reminderOffsetGroup").style.display = e.target.checked ? "block" : "none";
+        });
+
+        $("blockForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = $("blockIdInput").value;
+          const subject = $("subjectInput").value.trim();
+          const topic = $("topicInput").value.trim();
+          const startTime = $("startTimeInput").value;
+          const endTime = $("endTimeInput").value;
+          const alarmEnabled = $("alarmEnabledInput").checked;
+          const reminderOffset = Number($("reminderOffsetInput").value) || 0;
+          if (!subject || !topic || !startTime || !endTime) return;
+
+          if (id) {
+            const blk = state.blocks.find((b) => b.id === id);
+            if (blk) {
+              blk.subject = subject;
+              blk.topic = topic;
+              blk.startTime = startTime;
+              blk.endTime = endTime;
+              blk.color = selectedColor;
+              blk.alarmEnabled = alarmEnabled;
+              blk.reminderOffset = reminderOffset;
+              clearTriggeredKeyForBlock(blk.id);
+            }
+          } else {
+            state.blocks.push({
+              id: uid(),
+              subject,
+              topic,
+              startTime,
+              endTime,
+              color: selectedColor,
+              alarmEnabled,
+              reminderOffset,
+              completed: false
+            });
+          }
+          saveState();
+          closeBlockModal();
+          renderAll();
+          showToast(id ? "Study block updated!" : "Study block added!");
+        });
+
+        document.querySelectorAll("[data-shift]").forEach((btn) => {
+          btn.addEventListener("click", () => shiftUncompleted(Number(btn.dataset.shift)));
+        });
+
+        $("sortByTimeBtn").addEventListener("click", () => {
+          state.blocks.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+          saveState();
+          renderSchedule();
+          showToast("Schedule sorted by start time.");
+        });
+
+        $("resetTodayBtn").addEventListener("click", () => {
+          if (state.blocks.every((b) => !b.completed)) {
+            showToast("All blocks are already unchecked.");
+            return;
+          }
+          const snapshot = state.blocks.map((b) => ({ ...b }));
+          state.blocks.forEach((b) => { b.completed = false; });
+          saveState();
+          renderAll();
+          showToast("Cleared today's checkmarks", "Undo", () => {
+            state.blocks = snapshot;
+            saveState();
+            renderAll();
+          });
+        });
+
+        $("timerPlayPauseBtn").addEventListener("click", () => timer.running ? pauseTimer() : startTimer());
+
+        $("timerResetBtn").addEventListener("click", () => {
+          pauseTimer();
+          timer.remainingSeconds = timer.totalSeconds;
+          updateTimerUI();
+        });
+
+        $("timerPlus5Btn").addEventListener("click", () => {
+          timer.totalSeconds += 300;
+          timer.remainingSeconds += 300;
+          updateTimerUI();
+        });
+
+        $("presetBlockBtn").addEventListener("click", () => {
+          const blk = state.blocks.find((b) => b.id === timer.blockId);
+          const mins = blk ? getDurationMinutes(blk.startTime, blk.endTime) : 45;
+          setTimerDuration(mins, "Scheduled Block");
+        });
+
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mins = Number(btn.dataset.preset);
+            setTimerDuration(mins, mins === 5 ? "Short Break" : `Pomodoro ${mins}m`);
+          });
+        });
+
+        $("minimizeTimerBtn").addEventListener("click", () => {
+          $("timerOverlayWrap").classList.remove("mobile-open");
+          $("miniTimerBar").classList.add("visible");
+        });
+
+        $("openMiniTimerBtn").addEventListener("click", () => {
+          $("miniTimerBar").classList.remove("visible");
+          $("timerOverlayWrap").classList.add("mobile-open");
+        });
+
+        $("stopDiscardTimerBtn").addEventListener("click", () => {
+          pauseTimer();
+          timer.blockId = null;
+          setTimerDuration(25, "Pomodoro 25m");
+          $("timerOverlayWrap").classList.remove("mobile-open");
+          $("miniTimerBar").classList.remove("visible");
+          renderSchedule();
+        });
+
+        $("completeFromTimerBtn").addEventListener("click", () => {
+          pauseTimer();
+          if (timer.blockId) toggleBlockCompletion(timer.blockId, true);
+          timer.blockId = null;
+          $("timerOverlayWrap").classList.remove("mobile-open");
+          $("miniTimerBar").classList.remove("visible");
+          SoundEngine.playEndChime();
+          showToast("Task marked completed! Great job!");
+        });
+
+        $("alarmStartBtn").addEventListener("click", () => {
+          const blk = activeAlarmBlock;
+          stopAlarmOverlay();
+          if (blk && !blk.isTest) {
+            openTimerForBlock(blk.id, true);
+            startTimer();
+          } else {
+            showToast("Test alarm verified! Ready to study.");
+          }
+        });
+
+        $("alarmSnoozeBtn").addEventListener("click", () => {
+          const blk = activeAlarmBlock;
+          stopAlarmOverlay();
+          if (blk) {
+            activeSnoozes.push({
+              blockId: blk.id,
+              triggerAtMs: Date.now() + 5 * 60 * 1000,
+              isTest: Boolean(blk.isTest),
+              testBlock: blk.isTest ? blk : null
+            });
+            showToast(`Snoozed "${blk.subject}" for 5 minutes.`);
+          }
+        });
+
+        $("alarmDismissBtn").addEventListener("click", stopAlarmOverlay);
+
+        $("backupBtn").addEventListener("click", () => $("backupModalBackdrop").classList.remove("hidden"));
+        $("closeBackupModalBtn").addEventListener("click", () => $("backupModalBackdrop").classList.add("hidden"));
+        $("exportJsonBtn").addEventListener("click", exportBackup);
+        $("importJsonInput").addEventListener("change", (e) => {
+          if (e.target.files && e.target.files[0]) {
+            importBackup(e.target.files[0]);
+            e.target.value = "";
+          }
+        });
+
+        $("loadSampleBtn").addEventListener("click", () => {
+          state.blocks = getDefaultBlocks();
+          saveState();
+          renderAll();
+          $("backupModalBackdrop").classList.add("hidden");
+          showToast("Sample routine loaded!");
+        });
+
+        $("clearAllDataBtn").addEventListener("click", () => {
+          if (confirm("Delete all study blocks? Your streak stays intact.")) {
+            state.blocks = [];
+            timer.blockId = null;
+            saveState();
+            renderAll();
+            $("backupModalBackdrop").classList.add("hidden");
+            showToast("All study blocks cleared.");
+          }
+        });
+
+        [$("blockModalBackdrop"), $("backupModalBackdrop")].forEach((backdrop) => {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) backdrop.classList.add("hidden");
+          });
+        });
+      }
+
+      bindEvents();
+      renderAll();
+      setInterval(checkAlarmsTick, 1000);
+      setInterval(renderSchedule, 30000);
+    })();
+  </script>
+</body>
+</html>
